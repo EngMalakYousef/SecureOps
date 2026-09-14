@@ -9,7 +9,7 @@
         <span class="fw-bold text-dark">
             <i class="bi bi-journal-text text-primary me-2"></i>System Audit Logs
         </span>
-        <span class="text-muted small">{{ $logs->total() }} entries found</span>
+        <span class="text-muted small">{{ $auditLogs->total() }} entries found</span>
     </div>
 
     {{-- Filters --}}
@@ -25,7 +25,7 @@
                 <label class="form-label small fw-semibold text-dark mb-1">Event</label>
                 <select name="event" class="form-select form-select-sm">
                     <option value="">All Events</option>
-                    @foreach($events as $event)
+                     @foreach($eventTypes as $event)
                         <option value="{{ $event }}" {{ request('event') === $event ? 'selected' : '' }}>
                             {{ $event }}
                         </option>
@@ -70,7 +70,7 @@
 
     {{-- Table --}}
     <div class="card-body p-0">
-        @if($logs->isEmpty())
+        @if($auditLogs->isEmpty())
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-journal-x display-5 d-block mb-3"></i>
                 No audit log entries match your criteria.
@@ -90,7 +90,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($logs as $log)
+                        @foreach($auditLogs as $log)
                             @php
                                 $eventColor = match(true) {
                                     str_contains($log->event, 'login') => 'text-success',
@@ -146,12 +146,12 @@
             </div>
 
             {{-- Pagination --}}
-            @if($logs->hasPages())
+            @if($auditLogs->hasPages())
                 <div class="px-3 py-3 border-top d-flex justify-content-between align-items-center">
                     <small class="text-muted">
-                        Showing {{ $logs->firstItem() }}–{{ $logs->lastItem() }} of {{ $logs->total() }} entries
+                        Showing {{ $auditLogs->firstItem() }}–{{ $auditLogs->lastItem() }} of {{ $auditLogs->total() }} entries
                     </small>
-                    {{ $logs->withQueryString()->links() }}
+                    {{ $auditLogs->withQueryString()->links() }}
                 </div>
             @endif
         @endif
