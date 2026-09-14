@@ -1,268 +1,426 @@
-# SecureOps - Secure Organization Management System
+# 🔐 SecureOps — Secure Organization Management System
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://php.net)
-[![Laravel Framework](https://img.shields.io/badge/Laravel-11.x-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
-[![Security Standard](https://img.shields.io/badge/Security-OWASP%20Top%2010%20Aligned-00599C?logo=owasp&logoColor=white)](https://owasp.org)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-42%20Passing-success?logo=phpunit&logoColor=white)](tests/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+> **A secure, multi-role organization management system built with Laravel, combining business functionality with practical web application security controls.**
 
-**SecureOps** is an enterprise-grade, portfolio-ready Organization Management System built from the ground up to demonstrate modern full-stack web development paired with rigorous application security engineering. 
+SecureOps is a full-stack web application designed to manage users, departments, tasks, support tickets, notifications, secure file attachments, and security audit activities.
 
-Rather than treating security as an afterthought, SecureOps demonstrates **practical defense-in-depth**: multi-tiered role-based access control (RBAC), strict IDOR (Insecure Direct Object Reference) elimination, hardened multi-layer file uploads (MIME + binary magic-bytes inspection), rate-limited authentication, automated audit logging with state diffing, and strict HTTP security headers.
+The project was developed with a **security-first approach**, focusing on access control, secure file handling, authentication protection, auditability, and defenses against common web application vulnerabilities.
 
 ---
 
-## Table of Contents
-- [Executive Overview](#executive-overview)
-- [Key Business Features](#key-business-features)
-- [Security Architecture & Defensive Engineering](#security-architecture--defensive-engineering)
-- [Role-Based Access Control (RBAC) Matrix](#role-based-access-control-rbac-matrix)
-- [Technology Stack](#technology-stack)
-- [Installation & Quickstart Guide](#installation--quickstart-guide)
-- [Pre-Seeded Demo Accounts](#pre-seeded-demo-accounts)
-- [Automated Testing & Quality Assurance](#automated-testing--quality-assurance)
-- [Project Documentation Hub](#project-documentation-hub)
-- [License & Portfolio Contact](#license--portfolio-contact)
+## ✨ Key Features
+
+### 👥 Role-Based Access Control
+
+SecureOps provides three main user roles with different levels of access:
+
+* **Administrator** — Full system and security management
+* **Department Manager** — Manages department users, tasks, and tickets
+* **Employee** — Accesses assigned tasks, tickets, and personal activities
+
+The application combines role-based permissions with Laravel Policies for fine-grained authorization.
 
 ---
 
-## Executive Overview
+### 🏢 Organization Management
 
-Managing an enterprise workforce requires balancing team agility with stringent data isolation and compliance requirements. SecureOps resolves this challenge through:
-1. **Departmental & Organizational Isolation**: Clear boundaries separating Engineering, Human Resources, Finance, and Operations.
-2. **Context-Aware Task Workflow**: Delegation, priority classification, and real-time status transitions with comment tracking.
-3. **Audited Support Ticket Helpdesk**: Internal/external ticketing threads with polymorphic attachment capabilities.
-4. **Forensic Audit Logging**: Immutable activity monitoring tracking actors, IP addresses, browser signatures, and granular JSON state diffs.
-
----
-
-## Key Business Features
-
-* **Real-Time Dashboards**: Customized widgets and statistical KPIs tailored to the authenticated user's role (Admin, Manager, or Employee).
-* **User & Identity Lifecycle Management**: Administrator control to onboard users, assign departments and roles, or immediately suspend active accounts.
-* **Task Delegation Engine**: Create, assign, prioritize (`low`, `medium`, `high`, `urgent`), track due dates, and update progress states (`pending`, `in_progress`, `completed`, `cancelled`).
-* **Support Ticket Helpdesk**: Ticket categories, priorities, assignment workflows, and threaded communications with internal notes.
-* **Secure Attachment Vault**: Upload and download task deliverables and ticket screenshots without exposing server filesystem paths.
-* **Notification Center**: User notification feed for task assignments, ticket replies, and account updates.
+* Department management
+* Department managers and employees
+* User status management
+* User profiles
+* Role and department assignment
+* Active / inactive / suspended accounts
 
 ---
 
-## Security Architecture & Defensive Engineering
+### 📋 Task Management
 
-SecureOps implements strict defenses aligned with the **OWASP Top 10 (2021)**:
+* Create and assign tasks
+* Priority levels: Low, Medium, High, Critical
+* Task workflow and status tracking
+* Due dates
+* Task comments
+* Department-based task visibility
+* Authorization-controlled task access
 
+---
+
+### 🎫 Helpdesk Ticketing
+
+* Create and manage support tickets
+* Ticket assignment
+* Priority and status management
+* Ticket replies
+* Internal notes for authorized users
+* Department-based ticket routing
+* Secure ticket attachments
+
+---
+
+### 📁 Secure File Management
+
+File uploads were designed with security as a primary requirement.
+
+Security controls include:
+
+* Strict file extension allowlist
+* MIME type verification using PHP `finfo`
+* Private file storage outside the public web directory
+* Random UUID-based filenames
+* File size restrictions
+* Path traversal protection
+* Double-extension protection
+* Authorization checks before downloads
+* Safe download headers
+* Protection against executable file uploads
+
+Supported file types include:
+
+`PDF` · `PNG` · `JPG` · `JPEG` · `DOCX` · `XLSX` · `TXT` · `ZIP`
+
+---
+
+### 🔔 Notification Center
+
+Users receive database notifications for important activities such as:
+
+* Task assignments
+* Task status changes
+* Ticket replies
+* Ticket status updates
+
+Includes unread notification indicators and notification management.
+
+---
+
+### 🕵️ Forensic Audit Logging
+
+SecureOps maintains detailed audit records for security-sensitive and important application events.
+
+Logged information can include:
+
+* User and system actions
+* Authentication events
+* IP address
+* User agent
+* Request URL
+* HTTP method
+* Previous values
+* New values
+* Model changes
+* Additional event metadata
+
+Sensitive information such as passwords and credentials is excluded or redacted from audit records.
+
+---
+
+# 🛡️ Security Architecture
+
+Security is one of the core components of SecureOps rather than an additional feature.
+
+| Security Area                    | Protection                                                  |
+| -------------------------------- | ----------------------------------------------------------- |
+| **Broken Access Control / IDOR** | Laravel Policies and server-side authorization              |
+| **Privilege Escalation**         | Role/permission enforcement and restricted field updates    |
+| **File Upload Attacks**          | Extension allowlist, MIME validation, private storage       |
+| **XSS**                          | Blade auto-escaping and Content Security Policy             |
+| **SQL Injection**                | Eloquent ORM and parameterized queries                      |
+| **CSRF**                         | Laravel CSRF protection                                     |
+| **Brute Force**                  | Authentication rate limiting                                |
+| **Session Security**             | Session regeneration and active-user verification           |
+| **Information Disclosure**       | Production-safe error handling and sensitive-data redaction |
+| **Clickjacking**                 | `X-Frame-Options` and CSP `frame-ancestors`                 |
+| **MIME Confusion**               | `X-Content-Type-Options: nosniff`                           |
+| **Inactive Accounts**            | Middleware-based session invalidation                       |
+
+---
+
+# 🔐 Defense-in-Depth Controls
+
+SecureOps implements multiple security layers:
+
+### Authentication
+
+* Secure login and logout
+* Password reset functionality
+* Session regeneration
+* Authentication rate limiting
+* Password confirmation for sensitive actions
+
+### Authorization
+
+* Role-Based Access Control
+* Granular permissions
+* Laravel Policies
+* Ownership checks
+* Department-level authorization
+* Protection against horizontal and vertical privilege escalation
+
+### Application Security
+
+* CSRF protection
+* XSS mitigation
+* SQL injection protection
+* Security headers
+* Secure validation using Form Requests
+* Production-safe exception handling
+
+### File Security
+
+* Private storage
+* MIME/magic-byte validation
+* UUID-based storage names
+* Download authorization
+* Path traversal protection
+* Executable file blocking
+
+### Auditing
+
+* Authentication event logging
+* User lifecycle events
+* Task and ticket activity
+* File access events
+* Model change tracking
+* Sensitive data redaction
+
+---
+
+# 🧩 System Architecture
+
+SecureOps follows the **Laravel MVC architecture** with dedicated security and application components.
+
+```text
+┌───────────────────────────────────────────┐
+│              User Interface               │
+│        Blade + Bootstrap + JavaScript     │
+└─────────────────────┬─────────────────────┘
+                      │
+┌─────────────────────▼─────────────────────┐
+│                Controllers                │
+│     Requests → Validation → Responses     │
+└─────────────────────┬─────────────────────┘
+                      │
+┌─────────────────────▼─────────────────────┐
+│          Authorization Layer              │
+│       Roles + Permissions + Policies      │
+└─────────────────────┬─────────────────────┘
+                      │
+┌─────────────────────▼─────────────────────┐
+│          Application / Services           │
+│ Audit │ File Storage │ Notifications      │
+└─────────────────────┬─────────────────────┘
+                      │
+┌─────────────────────▼─────────────────────┐
+│              Eloquent ORM                 │
+└─────────────────────┬─────────────────────┘
+                      │
+┌─────────────────────▼─────────────────────┐
+│            MySQL / SQLite                 │
+└───────────────────────────────────────────┘
 ```
-[Request] ---> [SecurityHeaders] ---> [VerifyCsrf] ---> [RateLimiter] ---> [Authenticate & ActiveCheck]
-                    |
-                    v
-          [FormRequest Validation] ---> [Policy Gate Check] ---> [Controller / Service]
-                                                                        |
-                                                                        v
-                                                         [AuditLog + Private Storage]
-```
 
-### 1. Insecure Direct Object Reference (IDOR) Mitigation (A01:2021)
-All data mutations and lookups are guarded by dedicated **Laravel Policies** (`UserPolicy`, `DepartmentPolicy`, `TaskPolicy`, `TicketPolicy`, `AttachmentPolicy`).
-* Employees can only view and interact with their own tickets. Attempting to access `/tickets/{id}` belonging to another user results in an immediate **`403 Forbidden`**.
-* Department managers can only access records scoped to their own department.
-* Attachments verify ownership of the parent entity before serving file bytes.
+---
 
-### 2. Multi-Stage File Upload & RCE Prevention (A08:2021)
-Uploading files is among the highest-risk operations in web systems. SecureOps implements a four-stage defense:
-1. **Extension Whitelist**: Only safe document/image formats (`pdf`, `png`, `jpg`, `jpeg`, `docx`, `xlsx`, `txt`) are accepted; dangerous extensions (`.php`, `.phtml`, `.exe`, `.sh`, `.bat`) are rejected immediately.
-2. **Binary Magic-Bytes Inspection**: Uses PHP's `finfo_file` to inspect the actual binary header of uploaded files, preventing renamed executables or polyglot files from bypassing extension filters.
-3. **Isolated Private Storage**: Files are stored under `storage/app/private/attachments/` with randomized UUID filenames, completely outside the public web root (`public/`). Direct URI access is impossible.
-4. **No-Sniff Stream Delivery**: Downloads are streamed through an authorized controller using `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
+# 🗄️ Main Modules
 
-### 3. Brute Force Protection & Credential Defense (A07:2021)
-* Authentication endpoints feature a token-bucket rate limiter (`throttle:login`) enforcing a 5-attempt-per-minute threshold. The 6th attempt triggers an immediate **`429 Too Many Requests`** lock.
-* Password policies enforce a minimum length of 10 characters, mixed uppercase/lowercase, digits, special symbols, and verify against compromised password databases via HaveIBeenPwned k-Anonymity.
-
-### 4. Active Account Enforcement & Instant Revocation
-The custom `EnsureUserIsActive` middleware evaluates account status on every single incoming HTTP request. When an administrator deactivates an employee account, the user's active session is terminated instantaneously.
-
-### 5. SQL Injection & XSS Neutralization (A03:2021)
-* **SQLi**: Zero raw unescaped queries. 100% of database access is orchestrated via Eloquent ORM utilizing PDO prepared statements and parameterized bindings.
-* **XSS**: Strict Blade template encoding (`{{ $variable }}`) converts all output to harmless HTML entities.
-
-### 6. HTTP Security Hardening Headers (A05:2021)
-Every response emitted by SecureOps includes an enterprise-grade header suite:
-```http
-Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; ...
-X-Frame-Options: SAMEORIGIN
-X-Content-Type-Options: nosniff
-X-XSS-Protection: 1; mode=block
-Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(), microphone=(), geolocation=()
-Strict-Transport-Security: max-age=31536000; includeSubDomains
+```text
+SecureOps
+│
+├── Authentication
+├── Users & Roles
+├── Permissions
+├── Departments
+├── Tasks
+├── Task Comments
+├── Helpdesk Tickets
+├── Ticket Replies
+├── Secure Attachments
+├── Notifications
+└── Audit Logs
 ```
 
 ---
 
-## Role-Based Access Control (RBAC) Matrix
+# 📊 Role-Based Dashboards
 
-| Feature / Capability | Administrator | Department Manager | Employee |
-| :--- | :---: | :---: | :---: |
-| **System Health & All Dashboards** | Full Access | Department Only | Personal Only |
-| **Manage Users & Role Assignment** | Full Access | No Access | No Access |
-| **Toggle User Status (Active/Suspended)**| Full Access | No Access | No Access |
-| **Manage Departments** | Full Access | View Only | View Only |
-| **Create Tasks** | Any Department | Own Department | No Access |
-| **Edit / Delete Tasks** | Full Access | Own Department | No Access |
-| **Update Task Status** | Full Access | Own Department | Assigned Tasks Only |
-| **View Support Tickets** | Global (All Tickets) | Own Department Only | Own Tickets Only |
-| **Reply / Resolve Tickets** | Global | Own Department | Own Tickets Only |
-| **Delete Tickets** | Full Access | No Access | No Access |
-| **Secure Attachment Access** | Global | Dept Tickets/Tasks | Assigned/Owned Only |
-| **Forensic Audit Logs Explorer** | Full Access | No Access | No Access |
+### Administrator Dashboard
+
+Provides a system-wide security and operational overview:
+
+* Total users
+* Active departments
+* Task completion statistics
+* Open support tickets
+* Critical task alerts
+* Activity trends
+* Recent audit events
+
+### Manager Dashboard
+
+Focused on department operations:
+
+* Department task progress
+* Team workload
+* Pending tickets
+* Team activity
+* Department-level statistics
+
+### Employee Dashboard
+
+Focused on personal work:
+
+* Assigned tasks
+* Task deadlines
+* Open tickets
+* Notifications
+* Recent activity
 
 ---
 
-## Technology Stack
+# 🧪 Security Testing
 
-* **Backend**: PHP 8.2+, Laravel 11.x
-* **Database**: SQLite (Development & Automated CI/CD) / MySQL 8.x (Production)
-* **Frontend**: Blade Templating, Bootstrap 5.3, FontAwesome 6
-* **Security & Auth**: Laravel Sanctum / Session Guards, Custom Middleware, Bcrypt (Rounds: 12)
-* **Testing**: PHPUnit, Laravel Feature Testing Suite
+The project includes automated testing for important security and authorization scenarios.
+
+### Tested Areas
+
+* Authentication
+* Login rate limiting
+* Inactive user protection
+* Role-based authorization
+* IDOR prevention
+* Task authorization
+* Ticket access control
+* Secure file uploads
+* MIME validation
+* Audit logging
+
+### Test Results
+
+**42 tests passed**
+**85 assertions**
+
+External security testing is also designed around common penetration-testing workflows using tools such as:
+
+* Burp Suite
+* OWASP ZAP
+* Kali Linux
 
 ---
 
-## Installation & Quickstart Guide
+# 🛠️ Technology Stack
 
-### Prerequisites
-* PHP >= 8.2 with `pdo`, `mbstring`, `openssl`, `tokenizer`, `xml`, `fileinfo` extensions
-* Composer >= 2.x
-* Node.js >= 18.x & NPM (for asset compilation)
+| Technology                    | Purpose               |
+| ----------------------------- | --------------------- |
+| **PHP 8.3**                   | Backend               |
+| **Laravel 11**                | Application Framework |
+| **Blade**                     | Server-side UI        |
+| **Bootstrap 5.3**             | Frontend              |
+| **Bootstrap Icons**           | Interface Icons       |
+| **Chart.js**                  | Dashboard Analytics   |
+| **MySQL 8**                   | Database              |
+| **SQLite**                    | Development Database  |
+| **Eloquent ORM**              | Database Layer        |
+| **PHPUnit / Laravel Testing** | Automated Testing     |
 
-### Step-by-Step Setup
+---
+
+# 🚀 Installation
+
+### 1. Clone the repository
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/your-username/secure-org-management.git
-cd secure-org-management
+git clone <repository-url>
+cd secure-organization-management-system
+```
 
-# 2. Install PHP dependencies
+### 2. Install PHP dependencies
+
+```bash
 composer install
+```
 
-# 3. Environment configuration
-cp .env.example .env
+### 3. Install frontend dependencies
 
-# 4. Generate application encryption key
-php artisan key:generate
-
-# 5. Run database migrations and seed realistic demo data
-php artisan migrate:fresh --seed
-
-# 6. Build frontend assets
+```bash
 npm install
 npm run build
+```
 
-# 7. Start the local development server
+### 4. Configure environment
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure the database settings inside `.env`.
+
+### 5. Run migrations and seeders
+
+```bash
+php artisan migrate --seed
+```
+
+### 6. Start the application
+
+```bash
 php artisan serve
 ```
 
-The application will be accessible at: **`http://localhost:8000`**
+Open:
 
----
-
-## Pre-Seeded Demo Accounts
-
-The database seeder provisions pre-configured accounts for each tier:
-
-| Role | Email | Password | Department | Operational Clearance |
-| :--- | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@secureops.local` | `Password123!` | Management | Global System Administration & Audit Logs |
-| **Manager** | `manager.eng@secureops.local` | `Password123!` | Engineering | Engineering Team Delegation & Ticket Resolution |
-| **Manager** | `manager.hr@secureops.local` | `Password123!` | Human Resources | HR Department Oversight |
-| **Employee** | `john.smith@secureops.local` | `Password123!` | Engineering | Assigned Tasks, Personal Tickets, Attachments |
-| **Employee** | `sarah.jenkins@secureops.local` | `Password123!` | Engineering | Engineering Tasks & Tickets |
-| **Suspended User** | `inactive.user@secureops.local` | `Password123!` | Operations | Inactive Account (Tests Auth Suspension) |
-
----
-
-## Automated Testing & Quality Assurance
-
-SecureOps includes **42 automated feature and unit tests** asserting zero regressions across authorization, security boundaries, and upload mechanics.
-
-```bash
-# Execute the full automated test suite
-php artisan test
-```
-
-### Test Suite Breakdown
-
-```
-PASS  Tests\Unit\ExampleTest (1 test)
-PASS  Tests\Feature\AuthTest (14 tests)
-  - guest can see login page
-  - user can login with correct credentials
-  - login fails with wrong password
-  - login fails with nonexistent email
-  - inactive user cannot login
-  - login requires email and password fields
-  - login requires valid email format
-  - authenticated user can logout
-  - unauthenticated user is redirected from dashboard
-  - guest can see registration page
-  - user can register with valid data
-  - registration fails with duplicate email
-  - registration fails when passwords do not match
-  - login is rate limited after too many attempts (HTTP 429)
-
-PASS  Tests\Feature\TicketAccessTest (10 tests)
-  - employee can view own ticket
-  - employee cannot view another employees ticket (IDOR Prevention - 403)
-  - employee cannot edit another employees ticket (403)
-  - employee cannot delete ticket (403)
-  - employee cannot post reply to another employees ticket (403)
-  - manager can view ticket in own department
-  - manager cannot view ticket in other department (403)
-  - admin can view any ticket
-  - admin can delete any ticket
-  - guest cannot access tickets
-
-PASS  Tests\Feature\TaskAuthorizationTest (9 tests)
-  - employee can view assigned task
-  - employee cannot view unassigned task in other dept (403)
-  - employee cannot create task (403)
-  - employee can update status of assigned task
-  - employee cannot update status of unassigned task (403)
-  - employee cannot delete task (403)
-  - manager can create task for own department
-  - manager cannot update task in other department (403)
-  - admin has full access to delete any task
-
-PASS  Tests\Feature\FileUploadSecurityTest (7 tests)
-  - valid pdf file can be stored securely
-  - dangerous executable extension is blocked (.php - 422)
-  - exe extension is blocked (.exe - 422)
-  - oversized file is rejected (>5MB - 422)
-  - path traversal filenames are sanitized (../../ stripped)
-  - unauthorized user cannot download private attachment (403)
-  - uploader can download their own attachment
-
-PASS  Tests\Feature\ExampleTest (1 test)
-  - application redirects unauthenticated guest to login
+```text
+http://127.0.0.1:8000
 ```
 
 ---
 
-## Project Documentation Hub
+# 🔑 Development Accounts
 
-Detailed engineering specifications and penetration testing guidelines are available in the [`docs/`](docs/) directory:
+Development/demo accounts are provided through the database seeders.
 
-* 📐 **[Architecture Overview](docs/architecture/overview.md)**: System design, request lifecycle, service layers, and file security.
-* 🗄️ **[Database Schema & ERD](docs/database/schema.md)**: Mermaid ER diagram, table definitions, foreign keys, and indexes.
-* 🛡️ **[Security Controls & OWASP Mapping](docs/security/controls.md)**: Threat mitigations, IDOR protection, CSRF, and security headers.
-* 🧪 **[Security Testing Guide](docs/testing/security-testing-guide.md)**: Manual and automated pentesting methodology (Burp Suite, OWASP ZAP, cURL).
-* 📋 **[Vulnerability Assessment Report](security-report/template.md)**: White-box VAPT report with CVSS scoring and remediation tracking.
-* 📸 **[Interface Previews](screenshots/README.md)**: Screen layouts, dashboards, and UI guides.
+> **Do not use development credentials in a production environment.**
 
 ---
 
-## License & Portfolio Contact
+# 📚 Documentation
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+Additional project documentation includes:
 
-Developed as a cybersecurity and enterprise full-stack engineering portfolio demonstration. For technical inquiries, security discussions, or code review walkthroughs, please connect via GitHub.
+* `docs/architecture/ARCHITECTURE.md`
+* `docs/database/SCHEMA.md`
+* `docs/security/SECURITY_CONTROLS.md`
+* `docs/testing/SECURITY_TESTING_GUIDE.md`
+* `security-report/SECURITY_ASSESSMENT.md`
+
+These documents provide deeper information about the system architecture, database design, security controls, testing methodology, and security assessment process.
+
+---
+
+# 🎯 Project Objectives
+
+SecureOps was developed to demonstrate how a modern Laravel application can combine normal business functionality with practical security engineering principles.
+
+The main objectives were to:
+
+* Build a realistic multi-role web application
+* Apply secure coding practices
+* Implement strong authorization controls
+* Protect sensitive file uploads
+* Prevent common OWASP web vulnerabilities
+* Create an auditable application environment
+* Develop automated security-focused tests
+* Prepare the application for penetration testing
+
+---
+
+# 👩‍💻 Project Focus
+
+**SecureOps combines:**
+
+`Web Development` · `Laravel` · `Cybersecurity` · `Secure Coding` · `RBAC` · `Access Control` · `File Security` · `Audit Logging` · `Security Testing`
+
+---
+
+> **Educational & Portfolio Project**
+> Developed to demonstrate secure web application development and practical cybersecurity implementation using Laravel.
